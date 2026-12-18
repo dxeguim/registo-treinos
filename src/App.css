@@ -1,0 +1,124 @@
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px 90px;
+}
+
+h1 { font-size: 24px; margin: 0 0 16px; }
+h2 { font-size: 16px; color: #9aa0aa; margin: 28px 0 10px; }
+
+.btn-iniciar {
+  width: 100%;
+  padding: 16px;
+  font-size: 18px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  background: #3b82f6;
+  color: white;
+  cursor: pointer;
+}
+
+.lista-treinos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cartao {
+  background: #1a1d24;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cartao span { color: #9aa0aa; font-size: 14px; }
+
+.barra {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  padding: 14px;
+  background: #1a1d24;
+}
+
+.exercicio { gap: 10px; margin-bottom: 12px; }
+
+.linha-serie {
+  display: grid;
+  grid-template-columns: 60px 1fr 1fr 28px;
+  gap: 8px;
+  align-items: center;
+}
+
+.linha-serie input[type="number"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #0f1115;
+  color: #f2f2f2;
+  font-size: 16px;
+}
+
+.linha-serie input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+
+.cartao-clicavel { cursor: pointer; }
+
+.resumo-exercicio {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+.resumo-exercicio em { font-style: normal; font-weight: 600; font-size: 14px; }
+
+.btn-apagar {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #3a1d1d;
+  color: #ff8a8a;
+  cursor: pointer;
+}
+
+.barra button {
+  background: none;
+  border: none;
+  color: #9aa0aa;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.barra button.ativo { color: #3b82f6; font-weight: 600; }
+
+.seletor {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+  border: none;
+  border-radius: 10px;
+  background: #1a1d24;
+  color: #f2f2f2;
+  font-size: 16px;
+}
+
+.grafico {
+  background: #1a1d24;
+  border-radius: 12px;
+  padding: 16px 8px 8px;
+}
