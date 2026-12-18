@@ -1,23 +1,43 @@
 .app {
   max-width: 480px;
   margin: 0 auto;
-  padding: 20px 16px 90px;
+  padding: 24px 16px 100px;
 }
 
-h1 { font-size: 24px; margin: 0 0 16px; }
-h2 { font-size: 16px; color: #9aa0aa; margin: 28px 0 10px; }
+h1 {
+  font-size: 28px;
+  margin: 0 0 20px;
+  letter-spacing: -0.5px;
+}
+
+h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #8b93a7;
+  margin: 32px 0 12px;
+}
 
 .btn-iniciar {
   width: 100%;
-  padding: 16px;
+  padding: 18px;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   border: none;
-  border-radius: 12px;
-  background: #3b82f6;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3b82f6, #7c5cff);
   color: white;
   cursor: pointer;
+  box-shadow: 0 8px 24px rgba(79, 110, 255, 0.35);
+  transition: transform 0.15s, box-shadow 0.15s;
 }
+
+.btn-iniciar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(79, 110, 255, 0.45);
+}
+
+.btn-iniciar:active { transform: scale(0.98); }
 
 .lista-treinos {
   list-style: none;
@@ -25,32 +45,35 @@ h2 { font-size: 16px; color: #9aa0aa; margin: 28px 0 10px; }
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .cartao {
-  background: #1a1d24;
-  border-radius: 12px;
-  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  backdrop-filter: blur(6px);
 }
 
-.cartao span { color: #9aa0aa; font-size: 14px; }
+.cartao span { color: #8b93a7; font-size: 14px; }
 
-.barra {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-around;
-  padding: 14px;
-  background: #1a1d24;
+.cartao-clicavel {
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
 }
 
-.exercicio { gap: 10px; margin-bottom: 12px; }
+.cartao-clicavel:hover {
+  transform: translateY(-2px);
+  border-color: #3b82f6;
+}
+
+.cartao-clicavel:active { transform: scale(0.98); }
+
+.exercicio { gap: 12px; margin-bottom: 14px; }
 
 .linha-serie {
   display: grid;
@@ -62,63 +85,93 @@ h2 { font-size: 16px; color: #9aa0aa; margin: 28px 0 10px; }
 .linha-serie input[type="number"] {
   width: 100%;
   box-sizing: border-box;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   background: #0f1115;
   color: #f2f2f2;
   font-size: 16px;
 }
 
-.linha-serie input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
+.linha-serie input[type="number"]:focus {
+  outline: none;
+  border-color: #3b82f6;
 }
 
-.cartao-clicavel { cursor: pointer; }
+.linha-serie input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  accent-color: #22c55e;
+}
 
 .resumo-exercicio {
   display: flex;
   flex-direction: column;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
-.resumo-exercicio em { font-style: normal; font-weight: 600; font-size: 14px; }
+.resumo-exercicio em {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+}
 
 .btn-apagar {
   align-self: flex-start;
-  margin-top: 10px;
-  padding: 6px 12px;
+  margin-top: 12px;
+  padding: 8px 14px;
   border: none;
-  border-radius: 8px;
-  background: #3a1d1d;
+  border-radius: 10px;
+  background: rgba(255, 90, 90, 0.12);
   color: #ff8a8a;
   cursor: pointer;
 }
 
-.barra button {
-  background: none;
-  border: none;
-  color: #9aa0aa;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.barra button.ativo { color: #3b82f6; font-weight: 600; }
-
 .seletor {
   width: 100%;
-  padding: 12px;
+  padding: 14px;
   margin-bottom: 20px;
-  border: none;
-  border-radius: 10px;
-  background: #1a1d24;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
   color: #f2f2f2;
   font-size: 16px;
 }
 
 .grafico {
-  background: #1a1d24;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
   padding: 16px 8px 8px;
 }
+
+.barra {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 8px 14px;
+  background: rgba(15, 17, 21, 0.85);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.barra button {
+  flex: 1;
+  background: none;
+  border: none;
+  color: #8b93a7;
+  font-size: 13px;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.barra button .icone { font-size: 20px; }
+
+.barra button.ativo { color: #6ea0ff; font-weight: 600; }

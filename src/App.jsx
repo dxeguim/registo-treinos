@@ -94,9 +94,15 @@ function App() {
       {pagina === 'progresso' && <Progresso sessoes={sessoes} />}
 
       <nav className="barra">
-        <button className={pagina === 'inicio' ? 'ativo' : ''} onClick={() => setPagina('inicio')}>Início</button>
-        <button className={pagina === 'historico' ? 'ativo' : ''} onClick={() => setPagina('historico')}>Histórico</button>
-        <button className={pagina === 'progresso' ? 'ativo' : ''} onClick={() => setPagina('progresso')}>Progresso</button>
+        <button className={pagina === 'inicio' ? 'ativo' : ''} onClick={() => setPagina('inicio')}>
+          <span className="icone">🏠</span>Início
+        </button>
+        <button className={pagina === 'historico' ? 'ativo' : ''} onClick={() => setPagina('historico')}>
+          <span className="icone">📋</span>Histórico
+        </button>
+        <button className={pagina === 'progresso' ? 'ativo' : ''} onClick={() => setPagina('progresso')}>
+          <span className="icone">📈</span>Progresso
+        </button>
       </nav>
     </div>
   )
