@@ -1,12 +1,60 @@
 :root {
+  --fundo: #16191c;
+  --superficie: #1f2327;
+  --campo: #2a3036;
+  --linha: #343b42;
+  --texto: #eceef0;
+  --texto-suave: #a0a8ae;
+  --acento: #2f6feb;
+  --acento-forte: #2763d6;
+  --acento-texto: #7fb0ff;
+  --sucesso: #3fb272;
+  --perigo: #ff8f86;
+  --fonte-corpo: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+  --fonte-titulo: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
   color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at top, #1b2340 0%, #0f1115 45%);
-  background-attachment: fixed;
-  color: #f2f2f2;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-corpo);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--acento-texto);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

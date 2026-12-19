@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { nomes } from './dados'
 
-function Progresso({ sessoes }) {
-  const [exercicio, setExercicio] = useState('supino-reto')
+function Progresso({ sessoes, biblioteca }) {
+  const [exercicio, setExercicio] = useState(biblioteca.length > 0 ? biblioteca[0].id : '')
 
   const dados = [...sessoes]
     .reverse()
@@ -11,6 +10,7 @@ function Progresso({ sessoes }) {
       const cargas = sessao.series
         .filter((s) => s.exercicioId === exercicio && s.carga)
         .map((s) => Number(s.carga))
+        .filter((n) => Number.isFinite(n))
 
       if (cargas.length === 0) return null
 
@@ -25,27 +25,37 @@ function Progresso({ sessoes }) {
     <>
       <h1>Progresso</h1>
 
+      <label className="rotulo" htmlFor="seletor-exercicio">Exercício</label>
       <select
+        id="seletor-exercicio"
         className="seletor"
         value={exercicio}
         onChange={(e) => setExercicio(e.target.value)}
       >
-        {Object.entries(nomes).map(([id, nome]) => (
-          <option key={id} value={id}>{nome}</option>
+        {biblioteca.map((e) => (
+          <option key={e.id} value={e.id}>{e.nome}</option>
         ))}
       </select>
 
       {dados.length === 0 ? (
-        <p>Ainda não há treinos com este exercício.</p>
+        <p className="vazio">Ainda não há treinos com este exercício.</p>
       ) : (
         <div className="grafico">
+          {dados.length === 1 && (
+            <p className="vazio">Faz mais um treino com este exercício para veres a linha de evolução.</p>
+          )}
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={dados}>
-              <CartesianGrid stroke="#2a2e38" />
-              <XAxis dataKey="data" stroke="#9aa0aa" />
-              <YAxis stroke="#9aa0aa" unit="kg" width={55} domain={['dataMin - 5', 'dataMax + 5']} />
-              <Tooltip contentStyle={{ background: '#1a1d24', border: 'none', borderRadius: 8 }} />
-              <Line type="monotone" dataKey="carga" stroke="#3b82f6" strokeWidth={3} />
+              <CartesianGrid stroke="#343b42" />
+              <XAxis dataKey="data" stroke="#a0a8ae" />
+              <YAxis stroke="#a0a8ae" unit=" kg" width={64} domain={['dataMin - 5', 'dataMax + 5']} />
+              <Tooltip
+                contentStyle={{ background: '#1f2327', border: '1px solid #343b42', borderRadius: 6 }}
+                labelStyle={{ color: '#eceef0' }}
+                itemStyle={{ color: '#eceef0' }}
+                formatter={(valor) => [`${valor} kg`, 'Carga máxima']}
+              />
+              <Line type="monotone" dataKey="carga" stroke="#7fb0ff" strokeWidth={3} dot={{ r: 4 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>

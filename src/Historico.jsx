@@ -1,5 +1,3 @@
-import { nomes } from './dados'
-
 function agrupar(series) {
   const grupos = {}
   series.forEach((s) => {
@@ -9,14 +7,14 @@ function agrupar(series) {
   return Object.entries(grupos)
 }
 
-function Historico({ sessoes, onApagar }) {
+function Historico({ sessoes, nomeDe, onApagar }) {
   return (
     <>
       <h1>Histórico</h1>
 
-      {sessoes.length === 0 && <p>Ainda não fizeste nenhum treino.</p>}
+      {sessoes.length === 0 && <p className="vazio">Ainda não fizeste nenhum treino.</p>}
 
-      <ul className="lista-treinos">
+      <ul className="lista">
         {sessoes.map((sessao) => (
           <li key={sessao.id} className="cartao">
             <strong>{sessao.nome}</strong>
@@ -24,9 +22,9 @@ function Historico({ sessoes, onApagar }) {
 
             {agrupar(sessao.series).map(([exId, series]) => (
               <div key={exId} className="resumo-exercicio">
-                <em>{nomes[exId]}</em>
+                <em>{nomeDe(exId)}</em>
                 <span>
-                  {series.map((s) => `${s.carga || 0}kg × ${s.reps || 0}`).join(' · ')}
+                  {series.map((s) => `${s.carga || 0} kg x ${s.reps || 0}`).join(', ')}
                 </span>
               </div>
             ))}
