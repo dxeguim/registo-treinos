@@ -353,3 +353,273 @@ h2 {
   gap: 10px;
   margin-top: 24px;
 }
+
+/* Cartão de treino com lápis à direita */
+.cartao-treino {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.cartao-treino:hover {
+  border-color: var(--acento-texto);
+}
+
+.cartao-principal {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 8px 0 0 8px;
+  background: none;
+  text-align: left;
+  color: inherit;
+}
+
+.cartao-principal:active {
+  background: var(--campo);
+}
+
+.btn-lapis {
+  width: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 0 8px 8px 0;
+  background: none;
+  color: var(--texto-suave);
+}
+
+.btn-lapis:hover {
+  color: var(--acento-texto);
+}
+
+.btn-lapis:active {
+  background: var(--campo);
+}
+
+/* Cabeçalho do cartão do histórico */
+.cabecalho-cartao {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cabecalho-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Última vez */
+.ultima-vez {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 15px;
+}
+
+/* Editar treino feito */
+.linha-edicao {
+  display: grid;
+  grid-template-columns: 64px 1fr 1fr 44px;
+  gap: 8px;
+  align-items: center;
+}
+
+.linha-edicao input[type='number'] {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--campo);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.linha-edicao input[type='number']:focus {
+  outline: none;
+  border-color: var(--acento-texto);
+}
+
+/* Barra de descanso */
+.descanso {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--superficie);
+  border-top: 1px solid var(--linha);
+}
+
+.descanso-tempo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.descanso-tempo span {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.descanso-tempo strong {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.descanso .btn-secundario {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+/* Temporizador */
+.temporizador {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+
+.temporizador-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.temporizador-tempo {
+  flex: 1;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.temporizador .btn-secundario {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.temporizador-aviso {
+  margin: 0;
+  color: var(--acento-texto);
+  font-weight: 600;
+}
+
+.temporizador-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-secundario.escolhido {
+  border-color: var(--acento-texto);
+  color: var(--acento-texto);
+}
+
+.campo-segundos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--texto-suave);
+  font-size: 15px;
+}
+
+.campo-segundos input {
+  width: 84px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--campo);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.campo-segundos input:focus {
+  outline: none;
+  border-color: var(--acento-texto);
+}
+
+.temporizador-fixo {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  margin-bottom: 16px;
+  padding-bottom: 4px;
+  background: var(--fundo);
+}
+
+/* Ecrã de recorde */
+.resumo-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: var(--acento-texto);
+}
+
+.resumo-topo h1 {
+  margin: 0;
+  font-size: 44px;
+  color: var(--texto);
+}
+
+.lista-recordes {
+  margin-top: 24px;
+}
+
+.cartao-recorde {
+  gap: 4px;
+  padding: 20px;
+  border-color: var(--acento-texto);
+  animation: aparecer 0.3s ease-out;
+}
+
+.cartao .nome-recorde {
+  font-size: 20px;
+}
+
+.cartao .carga-recorde {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--acento-texto);
+}
+
+.cartao .detalhe-recorde {
+  color: var(--texto-suave);
+  font-size: 16px;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
