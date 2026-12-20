@@ -1,4 +1,5 @@
-// Exercícios e treinos de exemplo, usados só na primeira vez.
+// Lista de exercícios de partida, usada só na primeira vez.
+// Os treinos começam vazios: cada pessoa cria os seus.
 // Depois disso, tudo fica guardado no telemóvel e pode ser editado na app.
 
 export const exerciciosIniciais = [
@@ -13,32 +14,4 @@ export const exerciciosIniciais = [
   { id: 'gemeos', nome: 'Gémeos' },
 ]
 
-export const treinosIniciais = [
-  {
-    id: 't1',
-    nome: 'Peito e tríceps',
-    exercicios: [
-      { exercicioId: 'supino-reto', series: 3 },
-      { exercicioId: 'supino-inclinado', series: 3 },
-      { exercicioId: 'triceps-corda', series: 3 },
-    ],
-  },
-  {
-    id: 't2',
-    nome: 'Costas e bíceps',
-    exercicios: [
-      { exercicioId: 'remada', series: 3 },
-      { exercicioId: 'puxada', series: 3 },
-      { exercicioId: 'rosca-direta', series: 3 },
-    ],
-  },
-  {
-    id: 't3',
-    nome: 'Pernas',
-    exercicios: [
-      { exercicioId: 'agachamento', series: 3 },
-      { exercicioId: 'leg-press', series: 3 },
-      { exercicioId: 'gemeos', series: 3 },
-    ],
-  },
-]
+export const treinosIniciais = []

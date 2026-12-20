@@ -623,3 +623,58 @@ h2 {
     transform: scale(1);
   }
 }
+
+/* Seta de voltar */
+.barra-topo {
+  margin: -8px 0 4px -8px;
+}
+
+.btn-voltar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--texto);
+}
+
+.btn-voltar:active {
+  background: var(--campo);
+}
+
+/* Plano */
+.acoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.acoes-linha .btn-secundario,
+.acoes-linha .btn-apagar {
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 14px;
+}
+
+.texto-atraso {
+  color: var(--perigo);
+}
+
+.etiqueta-feito {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sucesso);
+  font-weight: 600;
+}
+
+/* Cinco separadores na barra de baixo */
+.barra button {
+  padding-left: 2px;
+  padding-right: 2px;
+  font-size: 12px;
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
+import BotaoVoltar from './BotaoVoltar'
 
 function EditorSessao({ sessao, nomeDe, onGuardar, onCancelar }) {
   const [series, setSeries] = useState(sessao.series)
@@ -34,6 +35,7 @@ function EditorSessao({ sessao, nomeDe, onGuardar, onCancelar }) {
 
   return (
     <main className="app">
+      <BotaoVoltar onClick={onCancelar} />
       <h1>Editar treino feito</h1>
       <p className="vazio">
         {sessao.nome}, {new Date(sessao.data).toLocaleDateString('pt-PT')}

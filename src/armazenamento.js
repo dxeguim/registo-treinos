@@ -41,3 +41,16 @@ export const treinosValidos = (v) =>
         (x) => x && typeof x.exercicioId === 'string' && Number.isInteger(x.series) && x.series >= 1
       )
   )
+
+export const planoValido = (v) =>
+  Array.isArray(v) &&
+  v.every(
+    (p) =>
+      p &&
+      typeof p.id === 'string' &&
+      typeof p.treinoId === 'string' &&
+      typeof p.nome === 'string' &&
+      typeof p.data === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(p.data) &&
+      typeof p.feito === 'boolean'
+  )

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Minus, Plus, X } from 'lucide-react'
+import BotaoVoltar from './BotaoVoltar'
 import { novoId } from './armazenamento'
 
 const MAX_SERIES = 10
@@ -67,6 +68,7 @@ function EditorTreino({ treino, biblioteca, nomeDe, onCriarExercicio, onGuardar,
 
   return (
     <main className="app">
+      <BotaoVoltar onClick={onCancelar} />
       <h1>{treino ? 'Editar treino' : 'Novo treino'}</h1>
 
       <label className="rotulo" htmlFor="nome-treino">Nome do treino</label>

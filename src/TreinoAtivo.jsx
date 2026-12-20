@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import BotaoVoltar from './BotaoVoltar'
+import ConfirmarTreino from './ConfirmarTreino'
 import { ultimaVez } from './calculos'
 
-function TreinoAtivo({ treino, sessoes, nomeDe, temporizador, onTerminar }) {
+function TreinoAtivo({ treino, sessoes, nomeDe, temporizador, onTerminar, onSair, onDados }) {
   const [series, setSeries] = useState(() =>
     treino.exercicios.flatMap(({ exercicioId, series: total }) =>
       Array.from({ length: total }, (_, k) => ({
@@ -14,12 +16,43 @@ function TreinoAtivo({ treino, sessoes, nomeDe, temporizador, onTerminar }) {
     )
   )
 
+  const [aConfirmar, setAConfirmar] = useState(false)
+  const [erro, setErro] = useState('')
+
+  // Avisa a App se já há alguma coisa registada, para pedir confirmação ao sair
+  useEffect(() => {
+    onDados(series.some((s) => s.carga !== '' || s.reps !== '' || s.feita))
+    return () => onDados(false)
+  }, [series, onDados])
+
   function atualizar(indice, campo, valor) {
     setSeries(series.map((s, i) => (i === indice ? { ...s, [campo]: valor } : s)))
+    if (erro) setErro('')
+  }
+
+  function pedirConfirmacao() {
+    if (!series.some((s) => s.feita)) {
+      setErro('Marca pelo menos uma série como feita para guardar o treino.')
+      return
+    }
+    setAConfirmar(true)
+  }
+
+  if (aConfirmar) {
+    return (
+      <ConfirmarTreino
+        nome={treino.nome}
+        series={series.filter((s) => s.feita)}
+        nomeDe={nomeDe}
+        onConfirmar={() => onTerminar(series)}
+        onVoltar={() => setAConfirmar(false)}
+      />
+    )
   }
 
   return (
     <main className="app">
+      <BotaoVoltar onClick={onSair} />
       <h1>{treino.nome}</h1>
 
       <div className="temporizador-fixo">{temporizador}</div>
@@ -69,7 +102,9 @@ function TreinoAtivo({ treino, sessoes, nomeDe, temporizador, onTerminar }) {
         )
       })}
 
-      <button className="btn-primario" data-haptic="forte" onClick={() => onTerminar(series)}>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+
+      <button className="btn-primario" data-haptic="forte" onClick={pedirConfirmacao}>
         Terminar treino
       </button>
     </main>
