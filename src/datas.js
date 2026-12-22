@@ -1,4 +1,15 @@
-// Datas em texto "AAAA-MM-DD", na hora local do telemóvel.
+// Datas em texto "AAAA-MM-DD", na hora local do telemóvel. As semanas começam à segunda-feira.
+
+const DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const DIAS_LONGOS = [
+  'Domingo',
+  'Segunda-feira',
+  'Terça-feira',
+  'Quarta-feira',
+  'Quinta-feira',
+  'Sexta-feira',
+  'Sábado',
+]
 
 export function hojeISO(agora = new Date()) {
   const ano = agora.getFullYear()
@@ -7,21 +18,58 @@ export function hojeISO(agora = new Date()) {
   return `${ano}-${mes}-${dia}`
 }
 
-function paraUTC(iso) {
+function partes(iso) {
   const [ano, mes, dia] = iso.split('-').map(Number)
-  return Date.UTC(ano, mes - 1, dia)
+  return { ano, mes, dia }
 }
 
-// "Hoje", "Amanhã", "Ontem" ou, por exemplo, "sex., 25/12"
+// Meio-dia, para a mudança de hora de verão nunca mudar o dia
+function paraData(iso) {
+  const { ano, mes, dia } = partes(iso)
+  return new Date(ano, mes - 1, dia, 12)
+}
+
+export function somarDias(iso, n) {
+  const data = paraData(iso)
+  data.setDate(data.getDate() + n)
+  return hojeISO(data)
+}
+
+export function inicioDaSemana(iso) {
+  const desdeSegunda = (paraData(iso).getDay() + 6) % 7
+  return somarDias(iso, -desdeSegunda)
+}
+
+export function diasDaSemana(inicio) {
+  return Array.from({ length: 7 }, (_, i) => somarDias(inicio, i))
+}
+
+export function diaCurto(iso) {
+  return DIAS_CURTOS[paraData(iso).getDay()]
+}
+
+export function diaDoMes(iso) {
+  return String(partes(iso).dia)
+}
+
+export function dataCurta(iso) {
+  const { mes, dia } = partes(iso)
+  return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}`
+}
+
+export function rotuloSemana(inicio) {
+  return `${dataCurta(inicio)} a ${dataCurta(somarDias(inicio, 6))}`
+}
+
+// "Hoje", "Amanhã", "Ontem" ou, por exemplo, "Seg, 25/12"
 export function rotuloData(iso, hoje = hojeISO()) {
-  const dias = Math.round((paraUTC(iso) - paraUTC(hoje)) / 86400000)
-  if (dias === 0) return 'Hoje'
-  if (dias === 1) return 'Amanhã'
-  if (dias === -1) return 'Ontem'
-  const [ano, mes, dia] = iso.split('-').map(Number)
-  return new Date(ano, mes - 1, dia).toLocaleDateString('pt-PT', {
-    weekday: 'short',
-    day: '2-digit',
-    month: '2-digit',
-  })
+  if (iso === hoje) return 'Hoje'
+  if (iso === somarDias(hoje, 1)) return 'Amanhã'
+  if (iso === somarDias(hoje, -1)) return 'Ontem'
+  return `${diaCurto(iso)}, ${dataCurta(iso)}`
+}
+
+// "Segunda-feira, 22/12"
+export function diaCompleto(iso) {
+  return `${DIAS_LONGOS[paraData(iso).getDay()]}, ${dataCurta(iso)}`
 }

@@ -4,11 +4,9 @@ import './App.css'
 import TreinoAtivo from './TreinoAtivo'
 import EditorTreino from './EditorTreino'
 import EditorSessao from './EditorSessao'
-import EditorPlano from './EditorPlano'
-import Plano from './Plano'
+import Calendario from './Calendario'
 import ResumoTreino from './ResumoTreino'
 import Temporizador from './Temporizador'
-import Cronometro from './Cronometro'
 import Historico from './Historico'
 import Progresso from './Progresso'
 import { exerciciosIniciais, treinosIniciais } from './dados'
@@ -20,16 +18,19 @@ import {
   exerciciosValidos,
   treinosValidos,
   planoValido,
+  notasValidas,
 } from './armazenamento'
-import { encontrarRecordes } from './calculos'
-import { hojeISO } from './datas'
+import { encontrarRecordes, treinoDeSessao } from './calculos'
+import { hojeISO, inicioDaSemana } from './datas'
 import { haptic } from './haptics'
 
 function App() {
   const [pagina, setPagina] = useState('inicio')
   const [treinoAtivo, setTreinoAtivo] = useState(null)
   const [planoAtivoId, setPlanoAtivoId] = useState(null)
-  const [editorPlano, setEditorPlano] = useState(null)
+  const [preenchidoAtivo, setPreenchidoAtivo] = useState(null)
+  const [semana, setSemana] = useState(() => inicioDaSemana(hojeISO()))
+  const [selecionadoId, setSelecionadoId] = useState(null)
   const [editor, setEditor] = useState(null)
   const [sessaoEmEdicao, setSessaoEmEdicao] = useState(null)
   const [resumo, setResumo] = useState(null)
@@ -39,13 +40,13 @@ function App() {
   )
   const [treinos, setTreinos] = useState(() => ler('treinos', treinosValidos, treinosIniciais))
   const [plano, setPlano] = useState(() => ler('plano', planoValido, []))
+  const [notas, setNotas] = useState(() => ler('notas', notasValidas, {}))
   const [temporizador, setTemporizador] = useState({
     estado: 'parado',
     duracao: 90,
     fim: null,
     restante: 0,
   })
-  const [cronometro, setCronometro] = useState({ estado: 'parado', inicio: null, acumulado: 0 })
 
   // Para o botão "voltar" do telemóvel funcionar nos ecrãs secundários
   const entradaEmpurrada = useRef(false)
@@ -54,12 +55,13 @@ function App() {
   const treinoComDados = useRef(false)
 
   const hoje = hojeISO()
-  const emSubtela = Boolean(sessaoEmEdicao || resumo || editorPlano || editor || treinoAtivo)
+  const emSubtela = Boolean(sessaoEmEdicao || resumo || editor || treinoAtivo)
 
   useEffect(() => guardar('sessoes', sessoes), [sessoes])
   useEffect(() => guardar('exercicios', biblioteca), [biblioteca])
   useEffect(() => guardar('treinos', treinos), [treinos])
   useEffect(() => guardar('plano', plano), [plano])
+  useEffect(() => guardar('notas', notas), [notas])
 
   // Quando o tempo acaba, vibra e passa a "terminado"
   useEffect(() => {
@@ -106,21 +108,41 @@ function App() {
   function fecharTreino() {
     setTreinoAtivo(null)
     setPlanoAtivoId(null)
+    setPreenchidoAtivo(null)
   }
 
   function sairDoTreino() {
     if (confirmarSaidaDoTreino()) fecharTreino()
   }
 
-  function comecarTreino(treino, idDoPlano = null) {
+  function comecarTreino(treino, idDoPlano = null, preenchido = null) {
     setPlanoAtivoId(idDoPlano)
+    setPreenchidoAtivo(preenchido)
     setTreinoAtivo(treino)
   }
 
-  // Se este treino estava planeado para hoje, o treino conta para o plano
+  // Começa um treino igual a um que já foi feito, com as mesmas cargas e repetições
+  function repetirTreino(sessao) {
+    const { treino, preenchido } = treinoDeSessao(sessao)
+    if (treino.exercicios.length === 0) return
+    comecarTreino(treino, planoDeHojePara(treino.id), preenchido)
+  }
+
+  function guardarNota(exercicioId, texto) {
+    setNotas((atual) => {
+      const novas = { ...atual }
+      if (texto.trim() === '') delete novas[exercicioId]
+      else novas[exercicioId] = texto
+      return novas
+    })
+  }
+
+  // Se este treino estava no calendário para hoje, o treino conta para esse item
   function planoDeHojePara(treinoId) {
-    const item = plano.find((p) => !p.feito && p.treinoId === treinoId && p.data === hoje)
-    return item ? item.id : null
+    const candidatos = plano
+      .filter((p) => !p.feito && p.treinoId === treinoId && p.data === hoje)
+      .sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? ''))
+    return candidatos.length > 0 ? candidatos[0].id : null
   }
 
   // O que acontece quando se carrega no botão "voltar" do telemóvel
@@ -130,8 +152,6 @@ function App() {
         setSessaoEmEdicao(null)
       } else if (resumo) {
         setResumo(null)
-      } else if (editorPlano) {
-        setEditorPlano(null)
       } else if (editor) {
         setEditor(null)
       } else if (treinoAtivo) {
@@ -192,24 +212,6 @@ function App() {
     setTemporizador((t) => ({ ...t, estado: 'parado', fim: null, restante: 0 }))
   }
 
-  function iniciarCronometro() {
-    const agora = Date.now()
-    setCronometro((c) => ({ estado: 'a-contar', inicio: agora, acumulado: c.acumulado }))
-  }
-
-  function pausarCronometro() {
-    const agora = Date.now()
-    setCronometro((c) =>
-      c.estado !== 'a-contar'
-        ? c
-        : { estado: 'pausado', inicio: null, acumulado: c.acumulado + (agora - c.inicio) }
-    )
-  }
-
-  function zerarCronometro() {
-    setCronometro({ estado: 'parado', inicio: null, acumulado: 0 })
-  }
-
   function nomeDe(id) {
     const exercicio = biblioteca.find((e) => e.id === id)
     return exercicio ? exercicio.nome : id
@@ -225,31 +227,58 @@ function App() {
     return novo.id
   }
 
-  function guardarTreino(treino) {
+  // Guarda o treino e, se tiver dia e hora, põe-no no calendário e vai direto para lá
+  function guardarTreino(treino, planeamento) {
     setTreinos((atual) =>
       atual.some((t) => t.id === treino.id)
         ? atual.map((t) => (t.id === treino.id ? treino : t))
         : [...atual, treino]
     )
+    // Se mudou o nome, os itens por fazer no calendário mudam também
+    setPlano((atual) =>
+      atual.map((p) => (p.treinoId === treino.id && !p.feito ? { ...p, nome: treino.nome } : p))
+    )
     setEditor(null)
+    if (planeamento) {
+      const idNovo = novoId()
+      setPlano((atual) => [
+        ...atual,
+        {
+          id: idNovo,
+          treinoId: treino.id,
+          nome: treino.nome,
+          data: planeamento.data,
+          hora: planeamento.hora,
+          feito: false,
+        },
+      ])
+      setSemana(inicioDaSemana(planeamento.data))
+      setSelecionadoId(idNovo)
+      setPagina('calendario')
+    }
   }
 
   function apagarTreino(id) {
     setTreinos((atual) => atual.filter((t) => t.id !== id))
-    // Tira do plano o que ainda estava por fazer; o que já foi feito fica
+    // Tira do calendário o que ainda estava por fazer; o que já foi feito fica
     setPlano((atual) => atual.filter((p) => p.treinoId !== id || p.feito))
     setEditor(null)
   }
 
-  function guardarNoPlano({ treinoId, data }) {
-    const treino = treinos.find((t) => t.id === treinoId)
-    if (!treino) return
-    setPlano((atual) => [...atual, { id: novoId(), treinoId, nome: treino.nome, data, feito: false }])
-    setEditorPlano(null)
+  function alternarFeito(id) {
+    setPlano((atual) =>
+      atual.map((p) => {
+        if (p.id !== id) return p
+        const novo = { ...p, feito: !p.feito }
+        if (!novo.feito) delete novo.sessaoId
+        return novo
+      })
+    )
   }
 
   function removerDoPlano(id) {
     setPlano((atual) => atual.filter((p) => p.id !== id))
+    setSelecionadoId(null)
   }
 
   function terminarTreino(series) {
@@ -313,24 +342,14 @@ function App() {
     return <ResumoTreino resumo={resumo} onConcluir={() => setResumo(null)} />
   }
 
-  if (editorPlano) {
-    return (
-      <EditorPlano
-        treinos={treinos}
-        plano={plano}
-        hoje={hoje}
-        onGuardar={guardarNoPlano}
-        onCancelar={() => setEditorPlano(null)}
-      />
-    )
-  }
-
   if (editor) {
     return (
       <EditorTreino
         treino={editor.treino}
         biblioteca={biblioteca}
         nomeDe={nomeDe}
+        plano={plano}
+        hoje={hoje}
         onCriarExercicio={criarExercicio}
         onGuardar={guardarTreino}
         onApagar={apagarTreino}
@@ -345,6 +364,9 @@ function App() {
         treino={treinoAtivo}
         sessoes={sessoes}
         nomeDe={nomeDe}
+        preenchido={preenchidoAtivo}
+        notas={notas}
+        onNota={guardarNota}
         temporizador={painelTemporizador}
         onTerminar={terminarTreino}
         onSair={sairDoTreino}
@@ -410,13 +432,18 @@ function App() {
           </>
         )}
 
-        {pagina === 'plano' && (
-          <Plano
+        {pagina === 'calendario' && (
+          <Calendario
             plano={plano}
             treinos={treinos}
+            nomeDe={nomeDe}
             hoje={hoje}
-            onPlanear={() => setEditorPlano({})}
+            semana={semana}
+            selecionadoId={selecionadoId}
+            onSemana={setSemana}
+            onSelecionar={setSelecionadoId}
             onComecar={(item, treino) => comecarTreino(treino, item.id)}
+            onAlternarFeito={alternarFeito}
             onRemover={removerDoPlano}
           />
         )}
@@ -426,6 +453,7 @@ function App() {
             sessoes={sessoes}
             nomeDe={nomeDe}
             onEditar={setSessaoEmEdicao}
+            onRepetir={repetirTreino}
             onApagar={apagarSessao}
           />
         )}
@@ -438,16 +466,6 @@ function App() {
 
             <h2>Temporizador</h2>
             {painelTemporizador}
-
-            <h2>Cronómetro</h2>
-            <Cronometro
-              estado={cronometro.estado}
-              inicio={cronometro.inicio}
-              acumulado={cronometro.acumulado}
-              onIniciar={iniciarCronometro}
-              onPausar={pausarCronometro}
-              onZerar={zerarCronometro}
-            />
           </>
         )}
       </main>
@@ -462,12 +480,12 @@ function App() {
           Início
         </button>
         <button
-          className={pagina === 'plano' ? 'ativo' : ''}
-          aria-current={pagina === 'plano' ? 'page' : undefined}
-          onClick={() => setPagina('plano')}
+          className={pagina === 'calendario' ? 'ativo' : ''}
+          aria-current={pagina === 'calendario' ? 'page' : undefined}
+          onClick={() => setPagina('calendario')}
         >
           <CalendarDays size={22} strokeWidth={1.75} aria-hidden="true" />
-          Plano
+          Calendário
         </button>
         <button
           className={pagina === 'historico' ? 'ativo' : ''}

@@ -42,6 +42,7 @@ export const treinosValidos = (v) =>
       )
   )
 
+// Cada item do calendário: treino, dia, hora (pode faltar nos itens antigos) e se foi feito.
 export const planoValido = (v) =>
   Array.isArray(v) &&
   v.every(
@@ -52,5 +53,12 @@ export const planoValido = (v) =>
       typeof p.nome === 'string' &&
       typeof p.data === 'string' &&
       /^\d{4}-\d{2}-\d{2}$/.test(p.data) &&
+      (p.hora === undefined || (typeof p.hora === 'string' && /^(\d{2}:\d{2})?$/.test(p.hora))) &&
       typeof p.feito === 'boolean'
   )
+
+export const notasValidas = (v) =>
+  v !== null &&
+  typeof v === 'object' &&
+  !Array.isArray(v) &&
+  Object.values(v).every((x) => typeof x === 'string')

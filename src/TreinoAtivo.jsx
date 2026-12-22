@@ -1,27 +1,48 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import BotaoVoltar from './BotaoVoltar'
 import ConfirmarTreino from './ConfirmarTreino'
+import NotaExercicio from './NotaExercicio'
 import { ultimaVez } from './calculos'
 
-function TreinoAtivo({ treino, sessoes, nomeDe, temporizador, onTerminar, onSair, onDados }) {
+function TreinoAtivo({
+  treino,
+  sessoes,
+  nomeDe,
+  preenchido,
+  notas,
+  onNota,
+  temporizador,
+  onTerminar,
+  onSair,
+  onDados,
+}) {
   const [series, setSeries] = useState(() =>
     treino.exercicios.flatMap(({ exercicioId, series: total }) =>
-      Array.from({ length: total }, (_, k) => ({
-        exercicioId,
-        numero: k + 1,
-        carga: '',
-        reps: '',
-        feita: false,
-      }))
+      Array.from({ length: total }, (_, k) => {
+        const antes = preenchido ? preenchido[`${exercicioId}:${k + 1}`] : null
+        return {
+          exercicioId,
+          numero: k + 1,
+          carga: antes ? antes.carga : '',
+          reps: antes ? antes.reps : '',
+          feita: false,
+        }
+      })
     )
   )
+  const inicial = useRef(series)
 
   const [aConfirmar, setAConfirmar] = useState(false)
   const [erro, setErro] = useState('')
 
   // Avisa a App se já há alguma coisa registada, para pedir confirmação ao sair
   useEffect(() => {
-    onDados(series.some((s) => s.carga !== '' || s.reps !== '' || s.feita))
+    onDados(
+      series.some(
+        (s, i) =>
+          s.feita || s.carga !== inicial.current[i].carga || s.reps !== inicial.current[i].reps
+      )
+    )
     return () => onDados(false)
   }, [series, onDados])
 
@@ -67,6 +88,12 @@ function TreinoAtivo({ treino, sessoes, nomeDe, temporizador, onTerminar, onSair
                 Última vez: {anterior.map((s) => `${s.carga || 0} kg x ${s.reps || 0}`).join(', ')}
               </p>
             )}
+
+            <NotaExercicio
+              texto={notas[exercicioId] ?? ''}
+              exercicio={nomeDe(exercicioId)}
+              onChange={(texto) => onNota(exercicioId, texto)}
+            />
 
             {series.map((s, i) => {
               if (s.exercicioId !== exercicioId) return null

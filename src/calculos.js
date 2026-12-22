@@ -44,3 +44,31 @@ export function encontrarRecordes(sessoesAnteriores, seriesFeitas, nomeDe) {
     }))
     .filter((r) => r.anterior > 0 && r.carga > r.anterior)
 }
+
+// Transforma um treino já feito num treino para repetir: os mesmos exercícios,
+// o mesmo número de séries, e as cargas e repetições de partida.
+export function treinoDeSessao(sessao) {
+  const ordem = []
+  const contagem = {}
+  const preenchido = {}
+  for (const serie of sessao.series) {
+    const id = serie.exercicioId
+    if (!contagem[id]) {
+      contagem[id] = 0
+      ordem.push(id)
+    }
+    contagem[id] += 1
+    preenchido[`${id}:${contagem[id]}`] = {
+      carga: String(serie.carga ?? ''),
+      reps: String(serie.reps ?? ''),
+    }
+  }
+  return {
+    treino: {
+      id: String(sessao.treinoId),
+      nome: sessao.nome,
+      exercicios: ordem.map((id) => ({ exercicioId: id, series: Math.min(contagem[id], 10) })),
+    },
+    preenchido,
+  }
+}

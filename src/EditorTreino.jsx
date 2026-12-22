@@ -5,11 +5,23 @@ import { novoId } from './armazenamento'
 
 const MAX_SERIES = 10
 
-function EditorTreino({ treino, biblioteca, nomeDe, onCriarExercicio, onGuardar, onApagar, onCancelar }) {
+function EditorTreino({
+  treino,
+  biblioteca,
+  nomeDe,
+  plano,
+  hoje,
+  onCriarExercicio,
+  onGuardar,
+  onApagar,
+  onCancelar,
+}) {
   const [nome, setNome] = useState(treino ? treino.nome : '')
   const [itens, setItens] = useState(treino ? treino.exercicios : [])
   const [escolha, setEscolha] = useState('')
   const [novoNome, setNovoNome] = useState('')
+  const [dia, setDia] = useState(hoje)
+  const [hora, setHora] = useState('')
   const [erro, setErro] = useState('')
 
   const disponiveis = biblioteca.filter((e) => !itens.some((i) => i.exercicioId === e.id))
@@ -63,7 +75,34 @@ function EditorTreino({ treino, biblioteca, nomeDe, onCriarExercicio, onGuardar,
       setErro('Adiciona pelo menos um exercício.')
       return
     }
-    onGuardar({ id: treino ? treino.id : novoId(), nome: limpo, exercicios: itens })
+
+    // Num treino novo, o dia e a hora são obrigatórios.
+    // Ao editar, só entra no calendário se escolheres uma hora.
+    let planeamento = null
+    if (!treino || hora !== '') {
+      if (!dia) {
+        setErro('Escolhe o dia.')
+        return
+      }
+      if (hora === '') {
+        setErro('Escolhe a hora.')
+        return
+      }
+      if (dia < hoje) {
+        setErro('Escolhe hoje ou um dia a seguir.')
+        return
+      }
+      if (
+        treino &&
+        plano.some((p) => p.treinoId === treino.id && p.data === dia && p.hora === hora && !p.feito)
+      ) {
+        setErro('Esse treino já está no calendário a essa hora.')
+        return
+      }
+      planeamento = { data: dia, hora }
+    }
+
+    onGuardar({ id: treino ? treino.id : novoId(), nome: limpo, exercicios: itens }, planeamento)
   }
 
   return (
@@ -171,6 +210,32 @@ function EditorTreino({ treino, biblioteca, nomeDe, onCriarExercicio, onGuardar,
           Criar
         </button>
       </div>
+
+      <h2>{treino ? 'Adicionar ao calendário (opcional)' : 'Quando vais treinar'}</h2>
+      <div className="linha-quando">
+        <div className="campo-quando">
+          <label className="rotulo" htmlFor="treino-dia">Dia</label>
+          <input
+            id="treino-dia"
+            className="campo-texto"
+            type="date"
+            min={hoje}
+            value={dia}
+            onChange={(e) => setDia(e.target.value)}
+          />
+        </div>
+        <div className="campo-quando">
+          <label className="rotulo" htmlFor="treino-hora">Hora</label>
+          <input
+            id="treino-hora"
+            className="campo-texto"
+            type="time"
+            value={hora}
+            onChange={(e) => setHora(e.target.value)}
+          />
+        </div>
+      </div>
+      {treino && <p className="vazio">Deixa a hora vazia se não quiseres adicionar ao calendário.</p>}
 
       {erro && <p className="erro" role="alert">{erro}</p>}
 

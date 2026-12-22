@@ -9,7 +9,7 @@ function agrupar(series) {
   return Object.entries(grupos)
 }
 
-function Historico({ sessoes, nomeDe, onEditar, onApagar }) {
+function Historico({ sessoes, nomeDe, onEditar, onRepetir, onApagar }) {
   return (
     <>
       <h1>Histórico</h1>
@@ -45,14 +45,23 @@ function Historico({ sessoes, nomeDe, onEditar, onApagar }) {
                 </div>
               ))}
 
-              <button
-                className="btn-apagar"
-                onClick={() => {
-                  if (window.confirm('Apagar este treino?')) onApagar(sessao.id)
-                }}
-              >
-                Apagar
-              </button>
+              <div className="acoes-linha">
+                <button
+                  className="btn-secundario"
+                  aria-label={`Repetir ${sessao.nome}, ${data}`}
+                  onClick={() => onRepetir(sessao)}
+                >
+                  Repetir
+                </button>
+                <button
+                  className="btn-apagar"
+                  onClick={() => {
+                    if (window.confirm('Apagar este treino?')) onApagar(sessao.id)
+                  }}
+                >
+                  Apagar
+                </button>
+              </div>
             </li>
           )
         })}
