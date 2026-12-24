@@ -149,7 +149,7 @@ function Calendario({
                 className="btn-primario"
                 onClick={() => onComecar(selecionado, treino)}
               >
-                Começar treino
+                Registar treino
               </button>
             )}
             <button

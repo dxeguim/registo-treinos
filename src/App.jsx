@@ -20,8 +20,8 @@ import {
   planoValido,
   notasValidas,
 } from './armazenamento'
-import { encontrarRecordes, treinoDeSessao } from './calculos'
-import { hojeISO, inicioDaSemana } from './datas'
+import { encontrarRecordes, treinoDeSessao, ordenarSessoes, antesDoDia } from './calculos'
+import { hojeISO, inicioDaSemana, isoDaSessao } from './datas'
 import { haptic } from './haptics'
 
 function App() {
@@ -29,6 +29,7 @@ function App() {
   const [treinoAtivo, setTreinoAtivo] = useState(null)
   const [planoAtivoId, setPlanoAtivoId] = useState(null)
   const [preenchidoAtivo, setPreenchidoAtivo] = useState(null)
+  const [diaAtivo, setDiaAtivo] = useState(null)
   const [semana, setSemana] = useState(() => inicioDaSemana(hojeISO()))
   const [selecionadoId, setSelecionadoId] = useState(null)
   const [editor, setEditor] = useState(null)
@@ -109,15 +110,18 @@ function App() {
     setTreinoAtivo(null)
     setPlanoAtivoId(null)
     setPreenchidoAtivo(null)
+    setDiaAtivo(null)
   }
 
   function sairDoTreino() {
     if (confirmarSaidaDoTreino()) fecharTreino()
   }
 
-  function comecarTreino(treino, idDoPlano = null, preenchido = null) {
+  // Abre o ecrã para registar um treino já feito (por defeito, de hoje)
+  function comecarTreino(treino, idDoPlano = null, preenchido = null, dia = hoje) {
     setPlanoAtivoId(idDoPlano)
     setPreenchidoAtivo(preenchido)
+    setDiaAtivo(dia)
     setTreinoAtivo(treino)
   }
 
@@ -281,18 +285,19 @@ function App() {
     setSelecionadoId(null)
   }
 
-  function terminarTreino(series) {
+  function terminarTreino(series, dia) {
     const feitas = series.filter((s) => s.feita)
     if (feitas.length > 0) {
       const nova = {
         id: Date.now(),
         treinoId: treinoAtivo.id,
         nome: treinoAtivo.nome,
-        data: new Date().toISOString(),
+        data: isoDaSessao(dia, hoje),
         series: feitas,
       }
-      const recordes = encontrarRecordes(sessoes, feitas, nomeDe)
-      setSessoes([nova, ...sessoes])
+      // Os recordes comparam só com treinos de dias anteriores ao que se está a registar
+      const recordes = encontrarRecordes(antesDoDia(sessoes, dia, hoje), feitas, nomeDe)
+      setSessoes(ordenarSessoes([nova, ...sessoes]))
       if (planoAtivoId) {
         setPlano((atual) =>
           atual.map((p) => (p.id === planoAtivoId ? { ...p, feito: true, sessaoId: nova.id } : p))
@@ -367,7 +372,8 @@ function App() {
         preenchido={preenchidoAtivo}
         notas={notas}
         onNota={guardarNota}
-        temporizador={painelTemporizador}
+        hoje={hoje}
+        diaInicial={diaAtivo ?? hoje}
         onTerminar={terminarTreino}
         onSair={sairDoTreino}
         onDados={registarDados}
@@ -442,7 +448,9 @@ function App() {
             selecionadoId={selecionadoId}
             onSemana={setSemana}
             onSelecionar={setSelecionadoId}
-            onComecar={(item, treino) => comecarTreino(treino, item.id)}
+            onComecar={(item, treino) =>
+              comecarTreino(treino, item.id, null, item.data <= hoje ? item.data : hoje)
+            }
             onAlternarFeito={alternarFeito}
             onRemover={removerDoPlano}
           />

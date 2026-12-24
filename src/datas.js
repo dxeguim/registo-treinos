@@ -73,3 +73,10 @@ export function rotuloData(iso, hoje = hojeISO()) {
 export function diaCompleto(iso) {
   return `${DIAS_LONGOS[paraData(iso).getDay()]}, ${dataCurta(iso)}`
 }
+
+// Quando se regista um treino de outro dia, fica guardado a meio desse dia.
+// Se for de hoje, fica com a hora de agora.
+export function isoDaSessao(dia, hoje = hojeISO()) {
+  if (dia === hoje) return new Date().toISOString()
+  return paraData(dia).toISOString()
+}

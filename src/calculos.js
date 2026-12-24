@@ -1,5 +1,7 @@
 // Contas pequenas usadas em vários ecrãs.
 
+import { hojeISO, isoDaSessao } from './datas'
+
 // Séries do treino mais recente em que este exercício foi feito (ou null).
 export function ultimaVez(sessoes, exercicioId) {
   for (const sessao of sessoes) {
@@ -71,4 +73,20 @@ export function treinoDeSessao(sessao) {
     },
     preenchido,
   }
+}
+
+// Mais recentes primeiro (por data e, se for igual, pela ordem em que foram registados)
+export function ordenarSessoes(sessoes) {
+  return [...sessoes].sort((a, b) => {
+    if (a.data !== b.data) return a.data < b.data ? 1 : -1
+    return Number(b.id) - Number(a.id)
+  })
+}
+
+// Os treinos feitos antes do treino que se está a registar (formato do dia: AAAA-MM-DD).
+// Se o dia for hoje, contam também os de hoje que já foram feitos mais cedo.
+export function antesDoDia(sessoes, dia, hoje = hojeISO()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return []
+  const limite = isoDaSessao(dia, hoje)
+  return sessoes.filter((s) => s.data < limite)
 }

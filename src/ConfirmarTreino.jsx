@@ -1,4 +1,5 @@
 import BotaoVoltar from './BotaoVoltar'
+import { rotuloData } from './datas'
 
 function agrupar(series) {
   const grupos = {}
@@ -9,7 +10,7 @@ function agrupar(series) {
   return Object.entries(grupos)
 }
 
-function ConfirmarTreino({ nome, series, nomeDe, onConfirmar, onVoltar }) {
+function ConfirmarTreino({ nome, series, dia, hoje, nomeDe, onConfirmar, onVoltar }) {
   return (
     <main className="app">
       <BotaoVoltar onClick={onVoltar} />
@@ -17,6 +18,7 @@ function ConfirmarTreino({ nome, series, nomeDe, onConfirmar, onVoltar }) {
       <p className="vazio">
         {nome}, {series.length === 1 ? '1 série feita' : `${series.length} séries feitas`}
       </p>
+      <p className="vazio">Dia: {rotuloData(dia, hoje)}</p>
 
       <ul className="lista">
         {agrupar(series).map(([exId, lista]) => (
@@ -32,7 +34,7 @@ function ConfirmarTreino({ nome, series, nomeDe, onConfirmar, onVoltar }) {
           Marcar como feito
         </button>
         <button type="button" className="btn-secundario largo" onClick={onVoltar}>
-          Voltar ao treino
+          Voltar ao registo
         </button>
       </div>
     </main>
